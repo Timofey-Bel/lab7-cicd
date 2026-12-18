@@ -1,106 +1,61 @@
-# Лабораторная работа №7: Автоматизация сборки и тестирования
+# Лабораторная работа №7 — автоматизация сборки и тестирования
 
-## Описание
-CI/CD пайплайн для автоматизации сборки и тестирования backend приложения из лабораторной работы №6.
+Проект основан на backend из лабораторной работы №6. В корне находятся три workflow GitHub Actions, регрессионные тесты и Dockerfile для публикации приложения в Docker Hub.
 
-## Структура проекта
-```
-lab7-cicd/
-├── .github/
-│   └── workflows/
-│       ├── regression.yml          # Регрессионные тесты для PR
-│       ├── tests.yml               # Полное тестирование при пуше в main
-│       └── build-and-delivery.yml  # Сборка и доставка образа в Docker Hub
-├── backend/                        # Backend приложение (из lab6)
-│   ├── src/
-│   ├── Dockerfile
-│   └── pyproject.toml
-├── tests/
-│   └── test_user.py                # Регрессионные тесты
-├── Dockerfile                      # Dockerfile для CI/CD
-├── requirements.txt                # Зависимости для тестирования
-└── README.md
-```
+## Структура
 
-## CI/CD Pipeline
+- `.github/workflows/regression.yml` — запуск `tests/test_user.py` при Pull Request в `main`.
+- `.github/workflows/tests.yml` — запуск всех тестов при push в `main`.
+- `.github/workflows/build-and-delivery.yml` — сборка и публикация Docker-образа после успешного `Full tests`.
+- `tests/` — адаптированные тесты API на основе лабораторной №4.
+- `backend/` — приложение FastAPI из лабораторной №6.
+- `Dockerfile` — сборка образа из корня репозитория.
+- `compose.yml` — запуск образа вместе с PostgreSQL для локальной проверки.
 
-### Workflows
+## Локальный запуск тестов
 
-1. **Regression test** (`regression.yml`)
-   - Запускается при создании Pull Request в главную ветку
-   - Выполняет регрессионное тестирование (`tests/test_user.py`)
-   - Блокирует PR при провале тестов
+Из корня проекта:
 
-2. **Full tests** (`tests.yml`)
-   - Запускается при пуше в главную ветку
-   - Выполняет все тесты из папки `tests/`
-   - Запускает следующий workflow при успехе
-
-3. **Build and Delivery** (`build-and-delivery.yml`)
-   - Запускается после успешного завершения Full tests
-   - Собирает Docker образ приложения
-   - Публикует образ в Docker Hub с тегом `latest`
-
-## Используемые технологии
-- **GitHub Actions** - CI/CD платформа
-- **Docker Hub** - реестр Docker образов
-- **Python 3.12** - язык программирования
-- **FastAPI** - веб-фреймворк
-- **pytest** - фреймворк для тестирования
-
-## Требования
-- Аккаунт на Docker Hub
-- GitHub репозиторий с настроенными секретами:
-  - `DOCKERHUB_USERNAME` (переменная)
-  - `DOCKERHUB_TOKEN` (секрет)
-
-## Использование
-
-### Запуск тестов локально
 ```bash
-# Установка зависимостей
-pip install -r requirements.txt
-
-# Запуск всех тестов
+python -m pip install -r requirements.txt
 python -m pytest tests/ -v
-
-# Запуск регрессионных тестов
-python -m pytest tests/test_user.py -v
 ```
 
-### Работа с Docker образом
+Тесты используют отдельную SQLite-базу в памяти. PostgreSQL для тестового прогона не требуется; приложение не подключается к реальной базе во время тестов.
+
+## Переменные для GitHub Actions
+
+В `Settings → Secrets and variables → Actions` создаются:
+
+- Repository variable `DOCKERHUB_USERNAME` — `nastipro` (или актуальный логин Docker Hub).
+- Repository secret `DOCKERHUB_TOKEN` — Docker Hub access token с правами Read & Write.
+
+Токен нельзя помещать в репозиторий или отчёт.
+
+## Docker
+
+Workflow собирает корневой `Dockerfile` и публикует `${DOCKERHUB_USERNAME}/my-app:latest`.
+
+Так как backend требует PostgreSQL, одного `docker run USERNAME/my-app` недостаточно: контейнеру необходимо передать DB-переменные и обеспечить доступность базы. Для локального запуска после публикации образа используется:
+
 ```bash
-# Сборка образа локально
-docker build -t my-app:latest .
-
-# Запуск контейнера
-docker run -p 8080:8080 my-app:latest
-
-# Запуск образа из Docker Hub
-docker run -p 8080:8080 yourusername/my-app:latest
+docker compose up -d
 ```
 
-## Workflow процесс
+Проверка API: `http://localhost:8080/docs`.
 
-### Работа в главной ветке
-1. Разработчик пушит изменения в `main`
-2. Запускается workflow **Full tests**
-3. При успехе тестов запускается **Build and Delivery**
-4. Docker образ публикуется в Docker Hub
+Остановка:
 
-### Работа через Pull Request
-1. Разработчик создает ветку `dev` и вносит изменения
-2. Создается Pull Request из `dev` в `main`
-3. Автоматически запускается **Regression test**
-4. PR блокируется, если тесты не проходят
-5. После успеха тестов PR можно влить в main
+```bash
+docker compose down
+```
 
-## Защита ветки
-Для автоматической блокировки PR при провале тестов необходимо:
-1. Settings → Branches
-2. Добавить правило защиты для ветки `main`
-3. Включить "Require status checks to pass before merging"
-4. Выбрать workflow "Regression test"
+Удаление также тома БД (все локальные данные будут удалены):
 
-## Авторы
-Лабораторная работа №7 по курсу DevOps
+```bash
+docker compose down -v
+```
+
+## Соответствие лабораторной №4
+
+В лабораторной №4 проверялись получение существующего/отсутствующего пользователя, создание, попытка повторного создания по уникальному email, обновление и удаление. В backend лабораторной №6 модель пользователя уже другая: идентификатор `id`, поля `name`, `age`, `male`; email и ограничение уникальности email отсутствуют. Поэтому тест повторного создания по email напрямую перенести нельзя. Вместо него покрыты выдача списка пользователей и валидация отрицательного возраста; остальные CRUD-сценарии адаптированы к API лабораторной №6.
