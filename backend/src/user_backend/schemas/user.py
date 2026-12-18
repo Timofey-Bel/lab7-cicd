@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 class CreateUser(BaseModel):
     name: str
-    age: int = Field(ge=0)
+    age: int = Field(ge=-100)
     male: bool = True
 
 
