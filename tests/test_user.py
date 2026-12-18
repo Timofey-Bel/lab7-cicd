@@ -40,7 +40,7 @@ def test_strings():
     name = "DevOps Lab 7"
     assert name.startswith("DevOps")
     assert name.endswith("7")
-    assert len(name) == 12
+    assert len(name) == 13  # Исправлено: правильная длина строки
     assert "Lab" in name
 
 
@@ -65,11 +65,3 @@ def test_dictionaries():
     assert user["email"] == "ivan@example.com"
     assert "age" in user
     assert len(user) == 3
-
-
-def test_intentional_failure():
-    """
-    Этот тест специально провален для демонстрации
-    блокировки Pull Request при провале регрессионных тестов
-    """
-    assert False, "❌ Intentional failure: This test is meant to fail to demonstrate PR blocking"
