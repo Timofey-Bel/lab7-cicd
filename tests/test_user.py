@@ -4,7 +4,6 @@
 
 Упрощенная версия тестов для демонстрации CI/CD пайплайна
 """
-import pytest
 
 
 def test_basic_math():
@@ -68,19 +67,3 @@ def test_comparison_operators():
     assert 4 <= 4
     assert 2 == 2
     assert 1 != 2
-
-
-# Примечание: Это упрощенные тесты для демонстрации работы CI/CD пайплайна.
-# В реальном проекте здесь должны быть тесты API endpoints с использованием
-# TestClient из FastAPI и mock базы данных.
-# 
-# Пример структуры для реальных тестов:
-# 
-# from fastapi.testclient import TestClient
-# from user_backend.__main__ import app
-# 
-# client = TestClient(app)
-# 
-# def test_get_user():
-#     response = client.get("/api/v1/user", params={'email': 'test@example.com'})
-#     assert response.status_code in [200, 404]
