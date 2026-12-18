@@ -65,3 +65,11 @@ def test_dictionaries():
     assert user["email"] == "ivan@example.com"
     assert "age" in user
     assert len(user) == 3
+
+
+def test_intentional_failure():
+    """
+    Этот тест специально провален для демонстрации
+    блокировки Pull Request при провале регрессионных тестов
+    """
+    assert False, "❌ Intentional failure: This test is meant to fail to demonstrate PR blocking"
