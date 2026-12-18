@@ -104,3 +104,4 @@ docker run -p 8080:8080 yourusername/my-app:latest
 
 ## Авторы
 Лабораторная работа №7 по курсу DevOps
+Test GitHub Actions
