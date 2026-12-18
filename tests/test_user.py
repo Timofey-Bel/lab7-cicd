@@ -40,7 +40,7 @@ def test_strings():
     name = "DevOps Lab 7"
     assert name.startswith("DevOps")
     assert name.endswith("7")
-    assert len(name) == 13
+    assert len(name) == 12
     assert "Lab" in name
 
 
