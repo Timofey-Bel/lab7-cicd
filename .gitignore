@@ -1,72 +1,21 @@
-# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-
-# Virtual environments
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-
-# Testing
 .pytest_cache/
+.mypy_cache/
 .coverage
-.coverage.*
 htmlcov/
-.tox/
-.hypothesis/
-*.cover
-
-# IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Docker
-*.dockerignore
-
-# PDM
-.pdm.toml
+.venv/
+venv/
+env/
 .pdm-python
 .pdm-build/
 __pypackages__/
-
-# Database
-*.db
+.env
+backend/.env
 *.sqlite
 *.sqlite3
-
-# Logs
-*.log
-
-# OS
+*.db
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
-
-# Backend specific
-backend/.env
-backend/tests/__pycache__/
